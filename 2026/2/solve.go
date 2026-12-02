@@ -39,12 +39,27 @@ func main() {
 	input = fmt.Sprintf("%s%s", "r", input)
 
 	part1 := 0
-	for k, _ := range input {
+	letterCount := make(map[rune]int)
+	for k, v := range input {
+		letterCount[v] += 1
 		if k < len(input)-1 {
 			part1 += distanceMap[input[k:k+2]]
 		}
 	}
 
+	part2 := 0
+	lastLetter := 'r'
+	for _, letter := range "rvbgyo" {
+		if letterCount[letter] > 1 {
+			part2 += (letterCount[letter] - 1) * 6
+		}
+		if letterCount[letter] > 0 && letter != 'r' {
+			part2 += distanceMap[fmt.Sprintf("%c%c", lastLetter, letter)]
+			lastLetter = letter
+		}
+	}
+
 	fmt.Printf("Part1: %d\n", part1)
+	fmt.Printf("Part2: %d\n", part2)
 	fmt.Printf("Total time elapsed: %dms\n", time.Since(start).Milliseconds())
 }
