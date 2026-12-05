@@ -16,14 +16,18 @@ func checkError(err error) {
 	}
 }
 
+func formatResultsToInts(stringResults []string) []int {
+	var intResults []int
+	for _, v := range stringResults {
+		intResult, _ := strconv.Atoi(v)
+		intResults = append(intResults, intResult)
+	}
+	return intResults
+}
+
 func click(buttons []string, currentResults []string, maxClicks int, currentClick int) []int {
-	if currentClick == maxClicks {
-		var finalResults []int
-		for _, v := range currentResults {
-			finalResult, _ := strconv.Atoi(v)
-			finalResults = append(finalResults, finalResult)
-		}
-		return finalResults
+	if maxClicks != -1 && currentClick == maxClicks {
+		return formatResultsToInts(currentResults)
 	}
 
 	var newResults []string
@@ -63,10 +67,17 @@ func click(buttons []string, currentResults []string, maxClicks int, currentClic
 					newResult = fmt.Sprintf("%s%s", v, button)
 				}
 			}
-			if !slices.Contains(newResults, newResult) {
+			if len(newResult) > 4 {
+				if !slices.Contains(newResults, v) {
+					newResults = append(newResults, v)
+				}
+			} else if !slices.Contains(newResults, newResult) {
 				newResults = append(newResults, newResult)
 			}
 		}
+	}
+	if len(newResults) == len(currentResults) {
+		return formatResultsToInts(newResults)
 	}
 	return click(buttons, newResults, maxClicks, currentClick+1)
 }
@@ -77,6 +88,7 @@ func main() {
 	checkError(err)
 
 	part1 := 0
+	part2 := 0
 
 	scanner := bufio.NewScanner(inputFile)
 	scanner.Scan()
@@ -90,7 +102,13 @@ func main() {
 	for _, result := range results {
 		part1 += result
 	}
-
 	fmt.Printf("Part1: %d\n", part1)
+
+	resultsPart2 := click(buttons, []string{"0"}, -1, 0)
+	for _, result := range resultsPart2 {
+		part2 += result
+	}
+
+	fmt.Printf("Part2: %d\n", part2)
 	fmt.Printf("Total time elapsed: %dms\n", time.Since(start).Milliseconds())
 }
